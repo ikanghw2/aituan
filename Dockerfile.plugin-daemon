@@ -1,0 +1,7 @@
+FROM python:3.11-alpine
+
+COPY plugin_daemon.py /plugin_daemon.py
+
+EXPOSE 5002
+
+CMD ["python", "/plugin_daemon.py"]

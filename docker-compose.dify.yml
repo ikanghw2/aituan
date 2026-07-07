@@ -1,0 +1,207 @@
+services:
+  dify-api:
+    image: langgenius/dify-api:1.14.2
+    container_name: ai-tuanwei-dify-api
+    restart: always
+    ports:
+      - "5001:5001"
+    environment:
+      MODE: api
+      EDITION: SELF_HOSTED
+      INIT_PASSWORD: "admin123"
+      SECRET_KEY: "tuanwei-dify-secret-key-change-me"
+      DB_USERNAME: dify
+      DB_PASSWORD: dify123
+      DB_HOST: dify-db
+      DB_PORT: 5432
+      DB_DATABASE: dify
+      REDIS_HOST: dify-redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+      STORE_TYPE: weaviate
+      VECTOR_STORE: weaviate
+      WEAVIATE_ENDPOINT: http://dify-weaviate:8080
+      WEAVIATE_API_KEY: ""
+      INDEX_TYPE: vector
+      CELERY_BROKER_URL: redis://dify-redis:6379/1
+      OPENDAL_SCHEME: fs
+      OPENDAL_FS_ROOT: /app/api/storage
+      MIGRATION_ENABLED: "true"
+      ENABLE_EMAIL_PASSWORD_LOGIN: "true"
+      CONSOLE_WEB_URL: http://124.221.109.214:3000
+      PLUGIN_DAEMON_URL: http://dify-plugin-daemon:5002
+      PLUGIN_DAEMON_KEY: dify-plugin-daemon-key-123
+      ADMIN_API_KEY: admin-key-123
+      FORCE_VERIFY_SIGNATURE: "false"
+      SSRF_PROXY_URL: http://ssrf-proxy:3128
+    volumes:
+      - dify_storage:/app/api/storage
+    depends_on:
+      dify-db:
+        condition: service_healthy
+      dify-redis:
+        condition: service_started
+    networks:
+      - dify-network
+
+  dify-worker:
+    image: langgenius/dify-api:1.14.2
+    container_name: ai-tuanwei-dify-worker
+    restart: always
+    environment:
+      MODE: worker
+      EDITION: SELF_HOSTED
+      SECRET_KEY: "tuanwei-dify-secret-key-change-me"
+      DB_USERNAME: dify
+      DB_PASSWORD: dify123
+      DB_HOST: dify-db
+      DB_PORT: 5432
+      DB_DATABASE: dify
+      REDIS_HOST: dify-redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+      STORE_TYPE: weaviate
+      VECTOR_STORE: weaviate
+      WEAVIATE_ENDPOINT: http://dify-weaviate:8080
+      WEAVIATE_API_KEY: ""
+      INDEX_TYPE: vector
+      CELERY_BROKER_URL: redis://dify-redis:6379/1
+      OPENDAL_SCHEME: fs
+      OPENDAL_FS_ROOT: /app/api/storage
+      MIGRATION_ENABLED: "true"
+      PLUGIN_DAEMON_URL: http://dify-plugin-daemon:5002
+      PLUGIN_DAEMON_KEY: dify-plugin-daemon-key-123
+      SSRF_PROXY_URL: http://ssrf-proxy:3128
+    volumes:
+      - dify_storage:/app/api/storage
+    depends_on:
+      dify-db:
+        condition: service_healthy
+      dify-redis:
+        condition: service_started
+    networks:
+      - dify-network
+
+  dify-web:
+    image: langgenius/dify-web:1.14.2
+    container_name: ai-tuanwei-dify-web
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      CONSOLE_API_URL: http://124.221.109.214:5001
+      APP_API_URL: http://124.221.109.214:5001
+    depends_on:
+      - dify-api
+    networks:
+      - dify-network
+
+  dify-plugin-daemon:
+    image: langgenius/dify-plugin-daemon:0.0.2-local
+    container_name: ai-tuanwei-dify-plugin-daemon
+    restart: always
+    ports:
+      - "5002:5002"
+    environment:
+      SERVER_KEY: dify-plugin-daemon-key-123
+      DIFY_INNER_API_URL: http://dify-api:5001
+      DIFY_INNER_API_KEY: dify-plugin-daemon-key-123
+      PLATFORM: local
+      GIN_MODE: release
+      DB_USERNAME: dify
+      DB_PASSWORD: dify123
+      DB_HOST: dify-db
+      DB_PORT: 5432
+      DB_DATABASE: dify
+      REDIS_HOST: dify-redis
+      REDIS_PORT: 6379
+      PLUGIN_WORKING_PATH: /app/cwd
+      PLUGIN_INSTALLED_PATH: /app/plugins
+    volumes:
+      - dify_plugin_data:/app/cwd
+      - dify_plugin_installed:/app/plugins
+    depends_on:
+      dify-db:
+        condition: service_healthy
+      dify-redis:
+        condition: service_started
+    networks:
+      - dify-network
+
+  dify-sandbox:
+    image: langgenius/dify-sandbox:0.2.12
+    container_name: ai-tuanwei-dify-sandbox
+    restart: always
+    environment:
+      API_KEY: dify-sandbox-key-123
+      GIN_MODE: release
+    networks:
+      - dify-network
+
+  ssrf-proxy:
+    image: ubuntu/squid:latest
+    container_name: ai-tuanwei-ssrf-proxy
+    restart: always
+    networks:
+      - dify-network
+
+  dify-db:
+    image: postgres:15-alpine
+    container_name: ai-tuanwei-dify-db
+    restart: always
+    environment:
+      POSTGRES_USER: dify
+      POSTGRES_PASSWORD: dify123
+      POSTGRES_DB: dify
+    ports:
+      - "5432:5432"
+    volumes:
+      - dify_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "dify"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dify-network
+
+  dify-redis:
+    image: redis:7-alpine
+    container_name: ai-tuanwei-dify-redis
+    restart: always
+    ports:
+      - "6380:6379"
+    volumes:
+      - dify_redis_data:/data
+    networks:
+      - dify-network
+
+  dify-weaviate:
+    image: semitechnologies/weaviate:1.25.4
+    container_name: ai-tuanwei-dify-weaviate
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      DEFAULT_VECTORIZER_MODULE: text2vec-openai
+      ENABLE_MODULES: text2vec-openai
+      OPENAI_APIKEY: dummy
+      CLUSTER_HOSTNAME: node1
+    volumes:
+      - dify_weaviate_data:/var/lib/weaviate
+    networks:
+      - dify-network
+
+networks:
+  dify-network:
+    driver: bridge
+
+volumes:
+  dify_storage:
+  dify_db_data:
+  dify_redis_data:
+  dify_weaviate_data:
+  dify_plugin_data:
+  dify_plugin_installed:

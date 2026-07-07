@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>团支书工作需求调研问卷</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f5; color: #333; min-height: 100vh; }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #c81010, #8b0000); color: #fff; padding: 32px 24px; border-radius: 12px; margin-bottom: 24px; text-align: center; }
+  .header h1 { font-size: 22px; margin-bottom: 8px; }
+  .header p { font-size: 13px; opacity: 0.9; line-height: 1.6; }
+  .header .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 3px 12px; border-radius: 12px; font-size: 11px; margin-top: 8px; }
+
+  /* Steps indicator */
+  .steps { display: flex; justify-content: space-between; margin-bottom: 28px; position: relative; padding: 0 10px; }
+  .steps::before { content: ''; position: absolute; top: 14px; left: 30px; right: 30px; height: 2px; background: #ddd; z-index: 0; }
+  .step-item { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; flex: 1; }
+  .step-circle { width: 28px; height: 28px; border-radius: 50%; background: #ddd; color: #999; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; transition: all 0.3s; border: 2px solid #ddd; }
+  .step-item.active .step-circle { background: #c81010; color: #fff; border-color: #c81010; }
+  .step-item.done .step-circle { background: #4caf50; color: #fff; border-color: #4caf50; }
+  .step-label { font-size: 10px; margin-top: 6px; color: #999; text-align: center; white-space: nowrap; }
+  .step-item.active .step-label { color: #c81010; font-weight: bold; }
+  .step-item.done .step-label { color: #4caf50; }
+
+  /* Card */
+  .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; display: none; }
+  .card.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .card h2 { font-size: 18px; color: #c81010; margin-bottom: 4px; }
+  .card .desc { font-size: 13px; color: #888; margin-bottom: 20px; }
+  .card .section-title { font-size: 14px; font-weight: bold; color: #555; margin: 16px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #eee; }
+
+  /* Form elements */
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 14px; font-weight: 500; color: #444; margin-bottom: 6px; }
+  .form-group label .required { color: #c81010; margin-left: 2px; }
+  .form-group .hint { font-size: 12px; color: #999; margin-bottom: 4px; }
+
+  select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; transition: border 0.2s; background: #fff; font-family: inherit; }
+  select:focus, textarea:focus { border-color: #c81010; box-shadow: 0 0 0 2px rgba(200,16,16,0.1); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .radio-group, .checkbox-group { display: flex; flex-direction: column; gap: 6px; }
+  .radio-group label, .checkbox-group label { display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 14px; cursor: pointer; padding: 8px 12px; border-radius: 8px; border: 1px solid #eee; transition: all 0.2s; margin: 0; }
+  .radio-group label:hover, .checkbox-group label:hover { background: #fafafa; border-color: #ddd; }
+  .radio-group input:checked + span, .checkbox-group input:checked + span { color: #c81010; font-weight: 500; }
+  .radio-group label:has(input:checked), .checkbox-group label:has(input:checked) { border-color: #c81010; background: #fff5f5; }
+
+  .inline-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .inline-group label { flex: 1; min-width: 80px; text-align: center; padding: 10px 8px; }
+
+  /* Matrix table */
+  .matrix-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -8px; padding: 0 8px; }
+  .matrix-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+  .matrix-table th { background: #f8f8f8; padding: 8px 6px; text-align: center; font-weight: 500; font-size: 12px; border-bottom: 2px solid #ddd; position: sticky; top: 0; }
+  .matrix-table th:first-child { text-align: left; padding-left: 10px; min-width: 80px; }
+  .matrix-table th.label-col { text-align: left; padding-left: 10px; }
+  .matrix-table td { padding: 6px 4px; text-align: center; border-bottom: 1px solid #eee; vertical-align: middle; }
+  .matrix-table td:first-child { text-align: left; padding-left: 10px; font-weight: 500; font-size: 12px; }
+  .matrix-table td.sub { font-size: 11px; color: #888; font-weight: normal; display: block; }
+  .matrix-table tr:hover td { background: #fafafa; }
+  .matrix-table .option-label { font-size: 10px; color: #888; display: block; margin-top: 2px; }
+  .matrix-table input[type="radio"] { transform: scale(1.1); cursor: pointer; }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 12px; margin-top: 20px; }
+  .btn { flex: 1; padding: 12px 24px; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: #c81010; color: #fff; }
+  .btn-primary:hover { background: #a00e0e; }
+  .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+  .btn-secondary { background: #f0f0f0; color: #666; }
+  .btn-secondary:hover { background: #e0e0e0; }
+  .btn-success { background: #4caf50; color: #fff; }
+  .btn-success:hover { background: #388e3c; }
+
+  /* Thank you */
+  .thankyou { text-align: center; padding: 40px 20px; }
+  .thankyou .icon { font-size: 64px; margin-bottom: 16px; }
+  .thankyou h2 { font-size: 24px; color: #333; margin-bottom: 8px; }
+  .thankyou p { color: #666; line-height: 1.8; font-size: 14px; }
+
+  /* Progress */
+  .progress-bar { height: 4px; background: #eee; border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+  .progress-bar .fill { height: 100%; background: linear-gradient(90deg, #c81010, #e53935); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container { padding: 12px 10px 40px; }
+    .header { padding: 20px 16px; }
+    .header h1 { font-size: 18px; }
+    .step-label { font-size: 8px; white-space: normal; }
+    .card { padding: 16px; }
+    .inline-group label { min-width: 60px; font-size: 12px; padding: 8px 4px; }
+    .matrix-table { font-size: 11px; min-width: 480px; }
+    .matrix-table td { padding: 4px 2px; }
+    .matrix-table td:first-child { font-size: 11px; }
+    .btn { font-size: 14px; padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>团支书工作需求调研问卷</h1>
+    <p>同学你好！本问卷旨在了解高校团支书的工作现状与数字化支撑情况，<br>为 AI 团务管理平台的功能优化提供依据。</p>
+    <span class="badge">约 5-8 分钟 · 匿名填写</span>
+  </div>
+
+  <div class="steps" id="steps">
+    <div class="step-item active" data-step="1"><div class="step-circle">1</div><div class="step-label">基本信息</div></div>
+    <div class="step-item" data-step="2"><div class="step-circle">2</div><div class="step-label">时间投入</div></div>
+    <div class="step-item" data-step="3"><div class="step-circle">3</div><div class="step-label">平台现状</div></div>
+    <div class="step-item" data-step="4"><div class="step-circle">4</div><div class="step-label">支撑矩阵</div></div>
+    <div class="step-item" data-step="5"><div class="step-circle">5</div><div class="step-label">痛点需求</div></div>
+    <div class="step-item" data-step="6"><div class="step-circle">6</div><div class="step-label">功能期望</div></div>
+  </div>
+
+  <div class="progress-bar"><div class="fill" id="progressFill" style="width:16%"></div></div>
+
+  <form id="surveyForm" onsubmit="return false;">
+
+    <!-- Step 1: Basic Info -->
+    <div class="card active" data-step="1">
+      <h2>基本信息</h2>
+      <p class="desc">让我们先了解一下你的基本情况</p>
+
+      <div class="form-group">
+        <label>你所在的年级 <span class="required">*</span></label>
+        <select id="grade_level" required>
+          <option value="">请选择</option>
+          <option value="大一">大一</option>
+          <option value="大二">大二</option>
+          <option value="大三">大三</option>
+          <option value="大四">大四</option>
+          <option value="研究生">研究生</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>你的专业类别 <span class="required">*</span></label>
+        <select id="major_category" required>
+          <option value="">请选择</option>
+          <option value="理工类">理工类</option>
+          <option value="文史哲类">文史哲类</option>
+          <option value="艺术体育类">艺术体育类</option>
+          <option value="医学类">医学类</option>
+          <option value="经管法类">经管法类</option>
+          <option value="农林类">农林类</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>你担任团支书/团干部的时间 <span class="required">*</span></label>
+        <select id="tenure" required>
+          <option value="">请选择</option>
+          <option value="不到3个月">不到 3 个月</option>
+          <option value="3-6个月">3-6 个月</option>
+          <option value="6-12个月">6-12 个月</option>
+          <option value="1-2年">1-2 年</option>
+          <option value="2年以上">2 年以上</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <div></div>
+        <button type="button" class="btn btn-primary" id="btn-step1-next">下一步</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Time Allocation -->
+    <div class="card" data-step="2">
+      <h2>时间投入</h2>
+      <p class="desc">请估算你平均每周花在以下各项工作上的时间</p>
+
+      <div class="form-group">
+        <label>Q4. 文书撰写（新闻稿、活动策划、工作总结、会议记录等）</label>
+        <select id="weekly_doc_hours">
+          <option value="">请选择</option>
+          <option value="0-1小时">0-1 小时</option>
+          <option value="1-3小时">1-3 小时</option>
+          <option value="3-5小时">3-5 小时</option>
+          <option value="5-10小时">5-10 小时</option>
+          <option value="10小时以上">10 小时以上</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Q5. 通知传达与消息回复（微信群转发、统计接龙、私信沟通等）</label>
+        <select id="weekly_notification_hours">
+          <option value="">请选择</option>
+          <option value="0-1小时">0-1 小时</option>
+          <option value="1-3小时">1-3 小时</option>
+          <option value="3-5小时">3-5 小时</option>
+          <option value="5-10小时">5-10 小时</option>
+          <option value="10小时以上">10 小时以上</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Q6. 数据管理（团员信息维护、团费收缴记录、Excel 整理等）</label>
+        <select id="weekly_data_hours">
+          <option value="">请选择</option>
+          <option value="0-1小时">0-1 小时</option>
+          <option value="1-3小时">1-3 小时</option>
+          <option value="3-5小时">3-5 小时</option>
+          <option value="5-10小时">5-10 小时</option>
+          <option value="10小时以上">10 小时以上</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Q7. 活动组织（策划、通知、签到、现场执行、归档等）</label>
+        <select id="weekly_activity_hours">
+          <option value="">请选择</option>
+          <option value="0-1小时">0-1 小时</option>
+          <option value="1-3小时">1-3 小时</option>
+          <option value="3-5小时">3-5 小时</option>
+          <option value="5-10小时">5-10 小时</option>
+          <option value="10小时以上">10 小时以上</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Q8. PPT 制作（述职汇报、团课展示、答辩等）</label>
+        <select id="weekly_ppt_hours">
+          <option value="">请选择</option>
+          <option value="0-1小时">0-1 小时</option>
+          <option value="1-3小时">1-3 小时</option>
+          <option value="3-5小时">3-5 小时</option>
+          <option value="5-10小时">5-10 小时</option>
+          <option value="10小时以上">10 小时以上</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Q9. 团务工作总计（以上所有工作合计）</label>
+        <select id="weekly_total_hours">
+          <option value="">请选择</option>
+          <option value="1-3小时">1-3 小时</option>
+          <option value="3-5小时">3-5 小时</option>
+          <option value="5-10小时">5-10 小时</option>
+          <option value="10-20小时">10-20 小时</option>
+          <option value="20小时以上">20 小时以上</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="btn-step2-prev">上一步</button>
+        <button type="button" class="btn btn-primary" id="btn-step2-next">下一步</button>
+      </div>
+    </div>
+
+    <!-- Step 3: School Platform -->
+    <div class="card" data-step="3">
+      <h2>学校数字化平台建设现状</h2>
+      <p class="desc">了解你所在学校的团务数字化基础设施</p>
+
+      <div class="form-group">
+        <label>Q10. 你所在学校目前有哪些团务相关的数字化平台/系统在使用？（多选）</label>
+        <div class="checkbox-group" id="school_platforms">
+          <label><input type="checkbox" value="智慧团建系统"> <span>智慧团建系统（团中央官方）</span></label>
+          <label><input type="checkbox" value="学校自建团务系统"> <span>学校自建的团务管理系统</span></label>
+          <label><input type="checkbox" value="企业微信/钉钉"> <span>企业微信/钉钉等办公平台</span></label>
+          <label><input type="checkbox" value="微信公众号/小程序"> <span>微信公众号/小程序</span></label>
+          <label><input type="checkbox" value="在线文档平台"> <span>在线文档平台（腾讯文档/飞书/石墨）</span></label>
+          <label><input type="checkbox" value="教务系统兼用"> <span>教务系统兼做团务管理</span></label>
+          <label><input type="checkbox" value="没有专门平台"> <span>没有专门的数字化平台</span></label>
+          <label><input type="checkbox" value="不清楚"> <span>不清楚</span></label>
+          <label><input type="checkbox" value="其他平台"> <span>其他</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Q11. 你所在学校对团支书工作的数字化支持程度如何？</label>
+        <div class="radio-group" id="school_digital_level">
+          <label><input type="radio" name="digital_level" value="非常完善"> <span>非常完善：大部分工作都有系统支撑</span></label>
+          <label><input type="radio" name="digital_level" value="比较完善"> <span>比较完善：部分工作有系统支撑</span></label>
+          <label><input type="radio" name="digital_level" value="一般"> <span>一般：只有少量系统支持（如仅智慧团建）</span></label>
+          <label><input type="radio" name="digital_level" value="比较薄弱"> <span>比较薄弱：基本没有系统支持</span></label>
+          <label><input type="radio" name="digital_level" value="完全没有"> <span>完全没有：全靠手工和微信</span></label>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="btn-step3-prev">上一步</button>
+        <button type="button" class="btn btn-primary" id="btn-step3-next">下一步</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Process Support Matrix (Q12) -->
+    <div class="card" data-step="4">
+      <h2>团务工作流程数字化支撑现状</h2>
+      <p class="desc">以下将团支书的工作分解为 13 个关键步骤。请对每一步选择你所在学校的支撑情况：<br>
+      <span style="font-size:12px;color:#888;">A=有专用系统支撑 | B=用通用工具解决 | C=完全手工/无固定方式 | D=不适用</span></p>
+
+      <div class="matrix-wrap">
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th class="label-col">工作步骤</th>
+            <th style="width:60px;">A<br><span class="option-label">专用系统</span></th>
+            <th style="width:60px;">B<br><span class="option-label">通用工具</span></th>
+            <th style="width:60px;">C<br><span class="option-label">手工/无</span></th>
+            <th style="width:60px;">D<br><span class="option-label">不适用</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1. 接收上级任务<span class="sub">接收校团委通知、任务布置</span></td>
+            <td><input type="radio" name="matrix_step_1" value="A"></td>
+            <td><input type="radio" name="matrix_step_1" value="B"></td>
+            <td><input type="radio" name="matrix_step_1" value="C"></td>
+            <td><input type="radio" name="matrix_step_1" value="D"></td></tr>
+          <tr><td>2. 撰写活动策划<span class="sub">团日活动、会议策划方案</span></td>
+            <td><input type="radio" name="matrix_step_2" value="A"></td>
+            <td><input type="radio" name="matrix_step_2" value="B"></td>
+            <td><input type="radio" name="matrix_step_2" value="C"></td>
+            <td><input type="radio" name="matrix_step_2" value="D"></td></tr>
+          <tr><td>3. 准备文书材料<span class="sub">新闻稿、工作总结、汇报材料</span></td>
+            <td><input type="radio" name="matrix_step_3" value="A"></td>
+            <td><input type="radio" name="matrix_step_3" value="B"></td>
+            <td><input type="radio" name="matrix_step_3" value="C"></td>
+            <td><input type="radio" name="matrix_step_3" value="D"></td></tr>
+          <tr><td>4. 通知传达动员<span class="sub">发布通知、动员参与、确认收到</span></td>
+            <td><input type="radio" name="matrix_step_4" value="A"></td>
+            <td><input type="radio" name="matrix_step_4" value="B"></td>
+            <td><input type="radio" name="matrix_step_4" value="C"></td>
+            <td><input type="radio" name="matrix_step_4" value="D"></td></tr>
+          <tr><td>5. 报名统计收集<span class="sub">统计人数、收集报名信息</span></td>
+            <td><input type="radio" name="matrix_step_5" value="A"></td>
+            <td><input type="radio" name="matrix_step_5" value="B"></td>
+            <td><input type="radio" name="matrix_step_5" value="C"></td>
+            <td><input type="radio" name="matrix_step_5" value="D"></td></tr>
+          <tr><td>6. 组织现场签到<span class="sub">会议/活动现场签到、参与记录</span></td>
+            <td><input type="radio" name="matrix_step_6" value="A"></td>
+            <td><input type="radio" name="matrix_step_6" value="B"></td>
+            <td><input type="radio" name="matrix_step_6" value="C"></td>
+            <td><input type="radio" name="matrix_step_6" value="D"></td></tr>
+          <tr><td>7. 团员信息管理<span class="sub">档案维护、信息更新、状态跟踪</span></td>
+            <td><input type="radio" name="matrix_step_7" value="A"></td>
+            <td><input type="radio" name="matrix_step_7" value="B"></td>
+            <td><input type="radio" name="matrix_step_7" value="C"></td>
+            <td><input type="radio" name="matrix_step_7" value="D"></td></tr>
+          <tr><td>8. 团费收缴管理<span class="sub">标准通知、收缴跟踪、台账记录</span></td>
+            <td><input type="radio" name="matrix_step_8" value="A"></td>
+            <td><input type="radio" name="matrix_step_8" value="B"></td>
+            <td><input type="radio" name="matrix_step_8" value="C"></td>
+            <td><input type="radio" name="matrix_step_8" value="D"></td></tr>
+          <tr><td>9. 组织关系转接<span class="sub">入学转入、毕业转出、跨支部调动</span></td>
+            <td><input type="radio" name="matrix_step_9" value="A"></td>
+            <td><input type="radio" name="matrix_step_9" value="B"></td>
+            <td><input type="radio" name="matrix_step_9" value="C"></td>
+            <td><input type="radio" name="matrix_step_9" value="D"></td></tr>
+          <tr><td>10. 评优推优工作<span class="sub">推优入党材料、评优申报、民主评议</span></td>
+            <td><input type="radio" name="matrix_step_10" value="A"></td>
+            <td><input type="radio" name="matrix_step_10" value="B"></td>
+            <td><input type="radio" name="matrix_step_10" value="C"></td>
+            <td><input type="radio" name="matrix_step_10" value="D"></td></tr>
+          <tr><td>11. 思想学习组织<span class="sub">青年大学习督促、理论学习推送、打卡统计</span></td>
+            <td><input type="radio" name="matrix_step_11" value="A"></td>
+            <td><input type="radio" name="matrix_step_11" value="B"></td>
+            <td><input type="radio" name="matrix_step_11" value="C"></td>
+            <td><input type="radio" name="matrix_step_11" value="D"></td></tr>
+          <tr><td>12. 工作汇报展示<span class="sub">述职报告、PPT制作、答辩材料</span></td>
+            <td><input type="radio" name="matrix_step_12" value="A"></td>
+            <td><input type="radio" name="matrix_step_12" value="B"></td>
+            <td><input type="radio" name="matrix_step_12" value="C"></td>
+            <td><input type="radio" name="matrix_step_12" value="D"></td></tr>
+          <tr><td>13. 工作交接传承<span class="sub">换届交接、经验传递、历史资料移交</span></td>
+            <td><input type="radio" name="matrix_step_13" value="A"></td>
+            <td><input type="radio" name="matrix_step_13" value="B"></td>
+            <td><input type="radio" name="matrix_step_13" value="C"></td>
+            <td><input type="radio" name="matrix_step_13" value="D"></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="btn-step4-prev">上一步</button>
+        <button type="button" class="btn btn-primary" id="btn-step4-next">下一步</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Pain Points & Work Status -->
+    <div class="card" data-step="5">
+      <h2>痛点与工作状态</h2>
+      <p class="desc">分享你在团务工作中遇到的最大挑战</p>
+
+      <div class="form-group">
+        <label>Q13. 你在团务工作中遇到的最大困难是？（多选，最多选 3 项）</label>
+        <div class="checkbox-group" id="pain_points">
+          <label><input type="checkbox" value="文书撰写耗时太多"> <span>文书撰写耗时太多（新闻稿/策划/总结）</span></label>
+          <label><input type="checkbox" value="通知触达困难"> <span>通知触达困难，阅读状态无法追踪</span></label>
+          <label><input type="checkbox" value="数据管理混乱"> <span>数据管理混乱（团员信息/团费/活动资料）</span></label>
+          <label><input type="checkbox" value="活动流程繁琐"> <span>活动组织流程繁琐（策划→通知→签到→归档）</span></label>
+          <label><input type="checkbox" value="PPT制作压力大"> <span>PPT/汇报材料制作压力大</span></label>
+          <label><input type="checkbox" value="成员参与度低"> <span>成员参与度低，活动缺乏吸引力</span></label>
+          <label><input type="checkbox" value="工作交接断层"> <span>工作交接断层，经验难以传承</span></label>
+          <label><input type="checkbox" value="上级要求多表格多"> <span>上级要求多、表格多、检查多</span></label>
+          <label><input type="checkbox" value="缺乏数字化工具"> <span>缺乏有效的数字化工具支持</span></label>
+          <label><input type="checkbox" value="其他"> <span>其他</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Q14. 你对当前工作状态的评价是？</label>
+        <div class="radio-group" id="work_status">
+          <label><input type="radio" name="work_status" value="非常轻松"> <span>非常轻松，游刃有余</span></label>
+          <label><input type="radio" name="work_status" value="比较轻松"> <span>比较轻松，偶尔忙碌</span></label>
+          <label><input type="radio" name="work_status" value="一般"> <span>一般，工作量适中</span></label>
+          <label><input type="radio" name="work_status" value="比较忙碌"> <span>比较忙碌，有点压力</span></label>
+          <label><input type="radio" name="work_status" value="非常忙碌"> <span>非常忙碌，压力很大</span></label>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="btn-step5-prev">上一步</button>
+        <button type="button" class="btn btn-primary" id="btn-step5-next">下一步</button>
+      </div>
+    </div>
+
+    <!-- Step 6: Feature Needs -->
+    <div class="card" data-step="6">
+      <h2>功能需求与期望</h2>
+      <p class="desc">你希望 AI 和数字化工具如何帮助你？</p>
+
+      <div class="form-group">
+        <label>Q15. 以下 AI 功能中，你最希望哪些能直接减轻你的工作负担？（多选，最多选 3 项）</label>
+        <div class="checkbox-group" id="ai_features_wanted">
+          <label><input type="checkbox" value="AI文档生成"> <span>AI 文档自动生成（新闻稿/策划案/会议纪要/工作总结）</span></label>
+          <label><input type="checkbox" value="AI PPT生成"> <span>AI PPT 自动生成（输入主题即可生成可编辑 PPT）</span></label>
+          <label><input type="checkbox" value="智能通知推送"> <span>智能通知推送（一键群发 + 阅读状态追踪）</span></label>
+          <label><input type="checkbox" value="数据自动统计看板"> <span>数据自动统计与看板（团员信息/团费/活动数据可视化）</span></label>
+          <label><input type="checkbox" value="知识库智能问答"> <span>知识库与智能问答（随时查询团务知识和历史记录）</span></label>
+          <label><input type="checkbox" value="活动全流程管理"> <span>活动全流程管理（策划→报名→签到→归档一体化）</span></label>
+          <label><input type="checkbox" value="AI学习内容生成"> <span>AI 学习内容自动生成（每日一学/思想引领材料）</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Q16. 你使用 AI 工具（如 ChatGPT、DeepSeek、文心一言等）的经验是？</label>
+        <div class="radio-group" id="ai_experience">
+          <label><input type="radio" name="ai_experience" value="经常使用效果很好"> <span>经常使用，效果很好</span></label>
+          <label><input type="radio" name="ai_experience" value="偶尔使用有帮助"> <span>偶尔使用，有一定帮助</span></label>
+          <label><input type="radio" name="ai_experience" value="用过效果一般"> <span>用过但效果一般</span></label>
+          <label><input type="radio" name="ai_experience" value="听说过没用过"> <span>听说过但没用过</span></label>
+          <label><input type="radio" name="ai_experience" value="没听说过"> <span>没听说过</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Q17. 你对团务工作数字化/智能化有什么建议或期望？（选填）</label>
+        <textarea id="suggestions" placeholder="请分享你的想法..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="btn-step6-prev">上一步</button>
+        <button type="button" class="btn btn-success" id="btn-submit">提交问卷</button>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- Thank you page -->
+  <div class="card" id="thankyouPage" style="display:none;">
+    <div class="thankyou">
+      <div class="icon">🎉</div>
+      <h2>提交成功！</h2>
+      <p>感谢你的参与！你的反馈将直接帮助改善团支书的工作体验。<br><br>
+        如有任何问题或想进一步交流，请联系项目组。</p>
+      <button type="button" class="btn btn-primary" id="btn-reset" style="margin-top:20px;">再填一份</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 6;
+
+function updateSteps() {
+  document.querySelectorAll('.step-item').forEach(el => {
+    const step = parseInt(el.dataset.step);
+    el.classList.remove('active', 'done');
+    if (step === currentStep) el.classList.add('active');
+    else if (step < currentStep) el.classList.add('done');
+  });
+  document.querySelectorAll('.card').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.step) === currentStep);
+  });
+  document.getElementById('progressFill').style.width = ((currentStep / totalSteps) * 100) + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateStep(step) {
+  if (step === 1) {
+    const g = document.getElementById('grade_level').value;
+    const m = document.getElementById('major_category').value;
+    const t = document.getElementById('tenure').value;
+    if (!g || !m || !t) { alert('请填写完整基本信息'); return false; }
+  }
+  return true;
+}
+
+function nextStep() {
+  if (!validateStep(currentStep)) return;
+  if (currentStep < totalSteps) { currentStep++; updateSteps(); }
+}
+
+function prevStep() {
+  if (currentStep > 1) { currentStep--; updateSteps(); }
+}
+
+function getCheckboxValues(containerId) {
+  const checks = document.querySelectorAll('#' + containerId + ' input[type="checkbox"]:checked');
+  return Array.from(checks).map(c => c.value);
+}
+
+function getRadioValue(name) {
+  const el = document.querySelector('input[name="' + name + '"]:checked');
+  return el ? el.value : null;
+}
+
+function getMatrixData() {
+  const data = {};
+  for (let i = 1; i <= 13; i++) {
+    const el = document.querySelector('input[name="matrix_step_' + i + '"]:checked');
+    if (el) data['step_' + i] = el.value;
+  }
+  return Object.keys(data).length > 0 ? data : null;
+}
+
+async function submitSurvey() {
+  const features = getCheckboxValues('ai_features_wanted');
+  if (features.length === 0) {
+    alert('请至少选择一项你期望的 AI 功能（Q15）');
+    return;
+  }
+
+  const pain = getCheckboxValues('pain_points');
+  if (pain.length > 3) {
+    alert('痛点最多选 3 项');
+    return;
+  }
+  if (features.length > 3) {
+    alert('AI 功能最多选 3 项');
+    return;
+  }
+
+  const data = {
+    grade_level: document.getElementById('grade_level').value,
+    major_category: document.getElementById('major_category').value,
+    tenure: document.getElementById('tenure').value,
+    weekly_doc_hours: document.getElementById('weekly_doc_hours').value || null,
+    weekly_notification_hours: document.getElementById('weekly_notification_hours').value || null,
+    weekly_data_hours: document.getElementById('weekly_data_hours').value || null,
+    weekly_activity_hours: document.getElementById('weekly_activity_hours').value || null,
+    weekly_ppt_hours: document.getElementById('weekly_ppt_hours').value || null,
+    weekly_total_hours: document.getElementById('weekly_total_hours').value || null,
+    school_platforms: getCheckboxValues('school_platforms'),
+    school_digital_level: getRadioValue('digital_level'),
+    process_support_matrix: getMatrixData(),
+    pain_points: pain,
+    work_status: getRadioValue('work_status'),
+    ai_features_wanted: features,
+    ai_experience: getRadioValue('ai_experience'),
+    suggestions: document.getElementById('suggestions').value || null,
+  };
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.textContent = '提交中...';
+
+  try {
+    const resp = await fetch('/api/v1/survey/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    const result = await resp.json();
+    if (result.code === 200) {
+      document.getElementById('surveyForm').style.display = 'none';
+      document.getElementById('steps').style.display = 'none';
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('thankyouPage').style.display = 'block';
+    } else {
+      alert('提交失败：' + (result.message || '请稍后重试'));
+      btn.disabled = false;
+      btn.textContent = '提交问卷';
+    }
+  } catch (e) {
+    alert('网络错误，请检查网络连接后重试');
+    btn.disabled = false;
+    btn.textContent = '提交问卷';
+  }
+}
+
+function resetSurvey() {
+  document.getElementById('surveyForm').reset();
+  document.getElementById('surveyForm').style.display = 'block';
+  document.getElementById('steps').style.display = 'flex';
+  document.getElementById('thankyouPage').style.display = 'none';
+  document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(c => c.checked = false);
+  document.querySelectorAll('.radio-group input[type="radio"]').forEach(c => c.checked = false);
+  currentStep = 1;
+  updateSteps();
+}
+
+// Enforce max 3 checkboxes
+function enforceMaxThree(containerId) {
+  document.querySelectorAll('#' + containerId + ' input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', function() {
+      const checked = document.querySelectorAll('#' + containerId + ' input[type="checkbox"]:checked');
+      if (checked.length > 3) this.checked = false;
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Attach event listeners for navigation buttons
+  document.getElementById('btn-step1-next').addEventListener('click', nextStep);
+  document.getElementById('btn-step2-prev').addEventListener('click', prevStep);
+  document.getElementById('btn-step2-next').addEventListener('click', nextStep);
+  document.getElementById('btn-step3-prev').addEventListener('click', prevStep);
+  document.getElementById('btn-step3-next').addEventListener('click', nextStep);
+  document.getElementById('btn-step4-prev').addEventListener('click', prevStep);
+  document.getElementById('btn-step4-next').addEventListener('click', nextStep);
+  document.getElementById('btn-step5-prev').addEventListener('click', prevStep);
+  document.getElementById('btn-step5-next').addEventListener('click', nextStep);
+  document.getElementById('btn-step6-prev').addEventListener('click', prevStep);
+  document.getElementById('btn-submit').addEventListener('click', submitSurvey);
+  document.getElementById('btn-reset').addEventListener('click', resetSurvey);
+
+  // Enforce max 3 checkbox selection
+  enforceMaxThree('pain_points');
+  enforceMaxThree('ai_features_wanted');
+});
+</script>
+</body>
+</html>
